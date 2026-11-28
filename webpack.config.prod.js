@@ -20,6 +20,10 @@ module.exports = {
       images: path.join(__dirname, '/app/assets/images')
     }
   },
+  // p5 ships ES2017+ that webpack 1 / UglifyJS can't handle; it's loaded from a <script> tag in app/htdocs/index.html
+  externals: {
+    p5: 'p5'
+  },
   module: {
     loaders: [{
       test: /\.js$/,

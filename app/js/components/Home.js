@@ -1,6 +1,82 @@
 import React from 'react'
+import p5 from 'p5'
 
 export default class Home extends React.Component {
+
+  constructor(props) {
+    super(props)
+    this.memojiP5 = null
+  }
+
+  componentDidMount() {
+    this.setupCanvas()
+    this.observeMouse()
+  }
+
+  setupCanvas() {
+    const canvasContainer = document.getElementById('memoji')
+    const asset = require('images/memoji_rotate_3.gif')
+    new p5((sketch) => {
+      sketch.setup = () => {
+        console.log('Canvas container size:', canvasContainer.offsetWidth, canvasContainer.offsetHeight)
+        sketch.createCanvas(canvasContainer.offsetWidth, canvasContainer.offsetHeight)
+        sketch.drawingContext.globalCompositeOperation = 'copy'
+        sketch.loadImage(asset, (img) => {
+          this.memojiP5 = img
+          img.pause()
+        })
+      }
+
+      sketch.draw = () => {
+        if (this.memojiP5 !== null) {
+          sketch.image(this.memojiP5, 0, 0, canvasContainer.offsetWidth, canvasContainer.offsetHeight)
+        }
+      }
+    }, canvasContainer)
+  }
+
+  observeMouse() {
+    document.addEventListener('mousemove', (event) => {
+      // console.log(`Mouse position: (${event.clientX}, ${event.clientY})`)
+
+      const centerElement = document.getElementById('memoji')
+      const rect = centerElement.getBoundingClientRect()
+      rect.x = rect.x + rect.width / 2
+      rect.y = rect.y + rect.height / 2
+      const x = event.clientX - rect.x // x position within the element.
+      const y = event.clientY - rect.y  // y position within the element.
+      // console.log('x:' + x + ', y:' + y + '')
+
+      // const thresholdX = rect.width / 2
+      // const thresholdY = rect.height / 2
+      // const isTop = y < -thresholdY
+      // const isLeft = x < -thresholdX
+      // const isRight = x > thresholdX
+      // const isBottom = y > thresholdY
+      // const isMidX = x > -thresholdX && x < thresholdX
+      // const isMidY = y > -thresholdY && y < thresholdY
+
+      // const xAxisLabel = (isLeft ? 'Left' : (isRight ? 'Right' : 'Center'))
+      // const yAxisLabel = (isTop ? 'Top' : (isBottom ? 'Bottom' : 'Center'))
+      // console.log(xAxisLabel + ' ' + yAxisLabel + ' (' + x + ', ' + y + ')')
+
+      if (this.memojiP5 === null) {
+        return
+      }
+
+      const angle = Math.atan2(-x, -y) // 0 = top, counter-clockwise
+      const angleDeg = (angle * 180 / Math.PI + 360) % 360
+      console.log('Angle: ' + angleDeg)
+
+      // convert angle to frame
+      const frame = Math.round(angleDeg / 360 * this.memojiP5.numFrames())
+      this.memojiP5.setFrame(frame)
+    })
+  }
+
+  onClickMemoji() {
+    console.log('Memoji clicked')
+  }
 
   render() {
     const date = new Date()
@@ -24,8 +100,8 @@ export default class Home extends React.Component {
             Clothing Brand @ <a href='https://dusk.style' target='_blank'>dusk.</a>
           </h2>
           </div>
-          <img className='memoji left' src={require('images/memoji_left_2.png')} />
-          <img className='memoji up' src={require('images/memoji_up_2.png')} />
+          <div id='memoji' onClick={() => this.onClickMemoji()}>
+          </div>
         </div>
 
         {/* Top Container */}
@@ -37,11 +113,6 @@ export default class Home extends React.Component {
           <a className='link' target='blank' href='https://www.linkedin.com/in/remisantos/'>
             <span className='hover-text'>📇 Resume</span>
             <span className='rotated'>LINKEDIN</span>
-          </a>
-
-          <a className='link' target='blank' href='https://twitter.com/remsandos'>
-            <span className='hover-text'>🦆 Coin</span>
-            <span className='rotated'>TWITTER</span>
           </a>
         </div>
 
@@ -68,7 +139,7 @@ export default class Home extends React.Component {
                 Video Cut & Merge tool
               </a>
               <br/>
-              <a href="">Coming soon: Memoji widgets and backgrounds</a>
+              <a href="">Coming soon: GashaPill - a fun med reminder app</a>
             </div>            
           </a>
           <a className='link' href='mailto://hello[hat]remi.st'>
